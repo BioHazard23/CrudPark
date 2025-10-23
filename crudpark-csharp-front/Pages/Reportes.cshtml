@@ -1,0 +1,247 @@
+@page
+@model ReportesModel
+@{
+    ViewData["Title"] = "Reportes";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">Reportes de Ingresos</h1>
+            <p class="text-muted">Análisis y estadísticas del parqueadero</p>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="fechaInicio" class="form-label">Fecha Inicio</label>
+                                <input type="date" class="form-control" id="fechaInicio" name="FechaInicio" 
+                                       value="@Model.FechaInicio.ToString("yyyy-MM-dd")" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="fechaFin" class="form-label">Fecha Fin</label>
+                                <input type="date" class="form-control" id="fechaFin" name="FechaFin" 
+                                       value="@Model.FechaFin.ToString("yyyy-MM-dd")" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">&nbsp;</label>
+                                <div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-search"></i> Buscar
+                                    </button>
+                                    <button type="button" class="btn btn-success" onclick="exportarExcel()">
+                                        <i class="bi bi-file-earmark-excel"></i> Exportar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Reporte != null)
+    {
+        <!-- Tarjetas de resumen -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card text-white bg-success mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Ingresos</h5>
+                        <h2 class="card-text">$@Model.Reporte.TotalIngresos.ToString("N0")</h2>
+                        <small>En el período seleccionado</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card text-white bg-primary mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Tickets</h5>
+                        <h2 class="card-text">@Model.Reporte.TotalTickets</h2>
+                        <small>Vehículos atendidos</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficas -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Ingresos por Día</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="ingresosPorDiaChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Ingresos por Método de Pago</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="ingresosPorMetodoChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tablas detalladas -->
+        <div class="row">
+            <div class="col-md-7">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Detalle Diario</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-striped" id="tablaIngresosDiarios">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Cantidad Pagos</th>
+                                    <th>Monto Total</th>
+                                    <th>Promedio</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var dia in Model.Reporte.IngresosPorDia)
+                                {
+                                    <tr>
+                                        <td>@dia.Fecha.ToString("dd/MM/yyyy")</td>
+                                        <td>@dia.Cantidad</td>
+                                        <td>$@dia.Monto.ToString("N0")</td>
+                                        <td>$@((dia.Cantidad > 0 ? dia.Monto / dia.Cantidad : 0).ToString("N0"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Por Método de Pago</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-striped" id="tablaMetodosPago">
+                            <thead>
+                                <tr>
+                                    <th>Método</th>
+                                    <th>Cantidad</th>
+                                    <th>Monto Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var metodo in Model.Reporte.IngresosPorMetodo)
+                                {
+                                    <tr>
+                                        <td>@metodo.MetodoPago</td>
+                                        <td>@metodo.Cantidad</td>
+                                        <td>$@metodo.Monto.ToString("N0")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Seleccione un rango de fechas para generar el reporte.
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        @if (Model.Reporte != null)
+        {
+            <text>
+            // Gráfica de ingresos por día
+            const ctxDia = document.getElementById('ingresosPorDiaChart');
+            new Chart(ctxDia, {
+                type: 'line',
+                data: {
+                    labels: [@Html.Raw(string.Join(",", Model.Reporte.IngresosPorDia.Select(i => $"'{i.Fecha:dd/MM}'")))],
+                    datasets: [{
+                        label: 'Ingresos ($)',
+                        data: [@string.Join(",", Model.Reporte.IngresosPorDia.Select(i => i.Monto))],
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Gráfica de ingresos por método de pago
+            const ctxMetodo = document.getElementById('ingresosPorMetodoChart');
+            new Chart(ctxMetodo, {
+                type: 'doughnut',
+                data: {
+                    labels: [@Html.Raw(string.Join(",", Model.Reporte.IngresosPorMetodo.Select(m => $"'{m.MetodoPago}'")))],
+                    datasets: [{
+                        data: [@string.Join(",", Model.Reporte.IngresosPorMetodo.Select(m => m.Monto))],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.8)',
+                            'rgba(54, 162, 235, 0.8)',
+                            'rgba(255, 206, 86, 0.8)',
+                            'rgba(75, 192, 192, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+            </text>
+        }
+
+        function exportarExcel() {
+            const wb = XLSX.utils.book_new();
+            
+            // Exportar ingresos diarios
+            const wsDiarios = XLSX.utils.table_to_sheet(document.getElementById('tablaIngresosDiarios'));
+            XLSX.utils.book_append_sheet(wb, wsDiarios, 'Ingresos Diarios');
+            
+            // Exportar métodos de pago
+            const wsMetodos = XLSX.utils.table_to_sheet(document.getElementById('tablaMetodosPago'));
+            XLSX.utils.book_append_sheet(wb, wsMetodos, 'Métodos de Pago');
+            
+            XLSX.writeFile(wb, 'reporte_crudpark.xlsx');
+        }
+    </script>
+}
+

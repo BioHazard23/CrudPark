@@ -1,0 +1,122 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard - CrudPark";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">Dashboard CrudPark</h1>
+            <p class="text-muted">Sistema de Gestión de Parqueadero</p>
+        </div>
+    </div>
+
+    <!-- Tarjetas de métricas principales -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Vehículos Activos</h5>
+                    <h2 class="card-text">0</h2>
+                    <small>En el parqueadero ahora</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Ingresos del Día</h5>
+                    <h2 class="card-text">$0</h2>
+                    <small>0 tickets</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Mensualidades Activas</h5>
+                    <h2 class="card-text">0</h2>
+                    <small>Vigentes actualmente</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Próximas a Vencer</h5>
+                    <h2 class="card-text">0</h2>
+                    <small>En los próximos 3 días</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ingresos por tipo -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Ingresos por Tipo (Hoy)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="ingresosPorTipoChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Resumen de Ingresos</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Monto Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Los datos se cargarán dinámicamente desde localStorage -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- Vehículos activos en el parqueadero -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Vehículos en el Parqueadero</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-hover" id="vehiculosActivosTable">
+                            <thead>
+                                <tr>
+                                    <th>Ticket #</th>
+                                    <th>Placa</th>
+                                    <th>Tipo</th>
+                                    <th>Hora de Ingreso</th>
+                                    <th>Tiempo de Estadía</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Los datos se cargarán dinámicamente desde localStorage -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/dashboard.js"></script>
+}
+

@@ -1,0 +1,107 @@
+@page
+@model TarifasModel
+@{
+    ViewData["Title"] = "Gestión de Tarifas";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">Gestión de Tarifas</h1>
+            <p class="text-muted">Configurar tarifas de cobro del parqueadero</p>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#nuevaTarifaModal">
+                <i class="bi bi-plus-circle"></i> Nueva Tarifa
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-hover" id="tarifasTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Valor Hora</th>
+                                <th>Valor Fracción</th>
+                                <th>Tope Diario</th>
+                                <th>Tiempo Gracia</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Los datos se cargarán dinámicamente desde localStorage -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nueva Tarifa -->
+<div class="modal fade" id="nuevaTarifaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nueva Tarifa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form onsubmit="event.preventDefault(); crearTarifa();">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" rows="2"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="valorHora" class="form-label">Valor por Hora</label>
+                            <input type="number" class="form-control" id="valorHora" step="0.01" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="valorFraccion" class="form-label">Valor Fracción</label>
+                            <input type="number" class="form-control" id="valorFraccion" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="minutosFraccion" class="form-label">Minutos Fracción</label>
+                            <input type="number" class="form-control" id="minutosFraccion" value="30" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="tiempoGraciaMinutos" class="form-label">Tiempo Gracia (min)</label>
+                            <input type="number" class="form-control" id="tiempoGraciaMinutos" value="30" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="topeDiario" class="form-label">Tope Diario (opcional)</label>
+                        <input type="number" class="form-control" id="topeDiario" step="0.01">
+                        <small class="text-muted">Deje en blanco si no hay tope diario</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Tarifa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/tarifas.js"></script>
+}
+

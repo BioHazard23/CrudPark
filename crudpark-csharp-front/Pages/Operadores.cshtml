@@ -1,0 +1,289 @@
+@page
+@model OperadoresModel
+@{
+    ViewData["Title"] = "Gestión de Operadores";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">Gestión de Operadores</h1>
+            <p class="text-muted">Administrar operadores del sistema</p>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#nuevoOperadorModal">
+                <i class="bi bi-plus-circle"></i> Nuevo Operador
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-hover" id="operadoresTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Usuario</th>
+                                <th>Email</th>
+                                <th>Estado</th>
+                                <th>Fecha Creación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Los datos se cargarán dinámicamente desde localStorage -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Operador -->
+<div class="modal fade" id="nuevoOperadorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nuevo Operador</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form onsubmit="event.preventDefault(); crearOperador();">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre Completo</label>
+                        <input type="text" class="form-control" id="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="usuario" class="form-label">Usuario</label>
+                        <input type="text" class="form-control" id="usuario" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="contrasena" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="contrasena" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Operador</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Operador -->
+<div class="modal fade" id="editarOperadorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Operador</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form onsubmit="event.preventDefault(); actualizarOperador();">
+                <div class="modal-body">
+                    <input type="hidden" id="editarId">
+                    <div class="mb-3">
+                        <label for="editarNombre" class="form-label">Nombre Completo</label>
+                        <input type="text" class="form-control" id="editarNombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editarEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editarEmail">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editarContrasena" class="form-label">Nueva Contraseña (opcional)</label>
+                        <input type="password" class="form-control" id="editarContrasena">
+                        <small class="text-muted">Deje en blanco para mantener la contraseña actual</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Actualizar Operador</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Cargar datos desde localStorage al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            loadOperadores();
+        });
+
+        function loadOperadores() {
+            const operadores = window.localStorageService.getOperadores();
+            const tbody = document.querySelector('#operadoresTable tbody');
+            
+            if (operadores.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">No hay operadores registrados.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = operadores.map(operador => `
+                <tr data-id="${operador.id}">
+                    <td>${operador.id}</td>
+                    <td>${operador.nombre}</td>
+                    <td>${operador.usuario}</td>
+                    <td>${operador.email || ''}</td>
+                    <td>
+                        <span class="badge bg-${operador.activo ? 'success' : 'danger'}">
+                            ${operador.activo ? 'Activo' : 'Inactivo'}
+                        </span>
+                    </td>
+                    <td>${new Date(operador.fechaCreacion).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editarOperador(${operador.id})" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        ${operador.activo ? `
+                            <button class="btn btn-sm btn-danger" onclick="inactivarOperador(${operador.id})" title="Inactivar">
+                                <i class="bi bi-x-circle"></i>
+                            </button>
+                        ` : `
+                            <button class="btn btn-sm btn-success" onclick="reactivarOperador(${operador.id})" title="Reactivar">
+                                <i class="bi bi-check-circle"></i>
+                            </button>
+                        `}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function inactivarOperador(id) {
+            if (confirm('¿Está seguro de inactivar este operador?')) {
+                const success = window.localStorageService.deleteOperador(id);
+                if (success) {
+                    showMessage('Operador inactivado exitosamente', 'success');
+                    loadOperadores();
+                } else {
+                    showMessage('Error al inactivar operador', 'error');
+                }
+            }
+        }
+
+        function reactivarOperador(id) {
+            if (confirm('¿Está seguro de que desea reactivar este operador?')) {
+                const success = window.localStorageService.reactivarOperador(id);
+                if (success) {
+                    showMessage('Operador reactivado correctamente', 'success');
+                    loadOperadores();
+                } else {
+                    showMessage('Error al reactivar operador', 'error');
+                }
+            }
+        }
+
+        function editarOperador(id) {
+            const operadores = window.localStorageService.getOperadores();
+            const operador = operadores.find(o => o.id === id);
+            
+            if (operador) {
+                document.getElementById('editarId').value = operador.id;
+                document.getElementById('editarNombre').value = operador.nombre;
+                document.getElementById('editarEmail').value = operador.email || '';
+                
+                new bootstrap.Modal(document.getElementById('editarOperadorModal')).show();
+            }
+        }
+
+        function crearOperador() {
+            const nombre = document.getElementById('nombre').value;
+            const usuario = document.getElementById('usuario').value;
+            const contrasena = document.getElementById('contrasena').value;
+            const email = document.getElementById('email').value;
+
+            if (!nombre || !usuario || !contrasena) {
+                showMessage('Por favor complete todos los campos requeridos', 'error');
+                return;
+            }
+
+            const nuevoOperador = {
+                nombre: nombre,
+                usuario: usuario,
+                contrasena: contrasena,
+                email: email
+            };
+
+            const operador = window.localStorageService.createOperador(nuevoOperador);
+            if (operador) {
+                showMessage('Operador creado exitosamente', 'success');
+                loadOperadores();
+                // Limpiar formulario y cerrar modal
+                document.getElementById('nuevoOperadorModal').querySelector('form').reset();
+                bootstrap.Modal.getInstance(document.getElementById('nuevoOperadorModal')).hide();
+            } else {
+                showMessage('Error al crear operador', 'error');
+            }
+        }
+
+        function actualizarOperador() {
+            const id = parseInt(document.getElementById('editarId').value);
+            const nombre = document.getElementById('editarNombre').value;
+            const email = document.getElementById('editarEmail').value;
+            const contrasena = document.getElementById('editarContrasena').value;
+
+            if (!nombre) {
+                showMessage('El nombre es requerido', 'error');
+                return;
+            }
+
+            const datosActualizacion = {
+                nombre: nombre,
+                email: email
+            };
+
+            if (contrasena) {
+                datosActualizacion.contrasena = contrasena;
+            }
+
+            const success = window.localStorageService.updateOperador(id, datosActualizacion);
+            if (success) {
+                showMessage('Operador actualizado exitosamente', 'success');
+                loadOperadores();
+                bootstrap.Modal.getInstance(document.getElementById('editarOperadorModal')).hide();
+            } else {
+                showMessage('Error al actualizar operador', 'error');
+            }
+        }
+
+        function showMessage(message, type) {
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+            const alertHtml = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Insertar mensaje al inicio del contenido principal
+            const mainContent = document.querySelector('.main-content');
+            const existingAlert = mainContent.querySelector('.alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            mainContent.insertAdjacentHTML('afterbegin', alertHtml);
+            
+            // Auto-ocultar después de 5 segundos
+            setTimeout(() => {
+                const alert = mainContent.querySelector('.alert');
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+    </script>
+}
+
